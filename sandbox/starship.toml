@@ -1,0 +1,54 @@
+# ==============================================================================
+# ASHBOOKS SANDBOX PROMPT CONFIGURATION
+# ==============================================================================
+
+# Elements displayed on the prompt line (in order)
+format = """
+$env_var\
+$directory\
+$git_branch\
+$git_status\
+$deno\
+$line_break\
+$character"""
+
+# Prevents Starship from printing an annoying blank line before every new prompt
+add_newline = false
+
+# 1. Dynamic Sandbox Environment Indicator
+[env_var.PROJECT_NAME]
+variable = "PROJECT_NAME"
+default = "development"
+format = "[📦 $env_value-sandbox]($style) "
+style = "bold cyan"
+
+# 2. Directory Path Configuration
+[directory]
+truncation_length = 3
+truncation_symbol = "…/"
+read_only = " 󰌾"               # Uses Nerd Font Lock Icon if dir is read-only
+style = "bold blue"
+
+# 3. Deno Environment Module (Essential for Deno 2.8.0)
+[deno]
+format = "via [🦕 v$version]($style) "
+style = "bold green"
+disabled = false               # Automatically shows up when Deno files are present
+
+# 4. Git Version Control Integration
+[git_branch]
+symbol = " "
+format = "on [$symbol$branch]($style) "
+style = "bold text"
+
+[git_status]
+format = "([$all_status$ahead_behind]($style) )"
+style = "bold red"
+stashed = "≡"
+modified = "!"
+untracked = "?"
+
+# 5. The Input Character
+[character]
+success_symbol = "[❯](bold green)"
+error_symbol = "[❯](bold red)"  # Turns red if the previous command failed
