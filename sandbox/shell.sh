@@ -331,11 +331,6 @@ if [[ "${STARSHIP_AVAILABLE}" == true ]]; then
     BWRAP_ARGS+=(--ro-bind "${STARSHIP_BIN}" /usr/local/bin/starship)
 fi
 
-# --- Starship config from project (read-only, if available) ---
-# if [[ "${STARSHIP_AVAILABLE}" == true ]]; then
-#     bind_ro_if_exists "${PROJECT_STARSHIP_CONF}" /home/user/.config/starship.toml
-# fi
-
 # LATE BINDS: Mounts that must be applied AFTER the sandbox home bind
 LATE_BIND_ARGS=()
 if [[ -f "${HOME}/.zsh_aliases" ]]; then
@@ -344,7 +339,9 @@ fi
 if [[ "${STARSHIP_AVAILABLE}" == true && -f "${PROJECT_STARSHIP_CONF}" ]]; then
     LATE_BIND_ARGS+=(--ro-bind "${PROJECT_STARSHIP_CONF}" /home/user/.config/starship.toml)
 fi
-
+if [[ -f "${HOME}/.gitconfig" ]]; then
+    LATE_BIND_ARGS+=(--ro-bind "${HOME}/.gitconfig" /home/user/.gitconfig)
+fi
 # --- Project workspace (read-write) ---
 BWRAP_ARGS+=(--bind "${PROJECT_ROOT}" "${SANDBOX_WORKSPACE}")
 
