@@ -304,6 +304,15 @@ bind_ro_if_exists /etc/ssl              /etc/ssl
 bind_ro_if_exists /etc/ca-certificates  /etc/ca-certificates
 bind_ro_if_exists /etc/alternatives     /etc/alternatives
 bind_ro_if_exists /etc/zsh              /etc/zsh
+bind_ro_if_exists /etc/os-release       /etc/os-release
+# --- Locale data (required for UTF-8 prompt rendering) ---
+bind_ro_if_exists /usr/lib/locale        /usr/lib/locale
+bind_ro_if_exists /usr/share/locale      /usr/share/locale
+
+# --- Terminfo (required for backspace, arrow keys, colours) ---
+bind_ro_if_exists /usr/share/terminfo    /usr/share/terminfo
+bind_ro_if_exists /lib/terminfo          /lib/terminfo
+bind_ro_if_exists /usr/lib/terminfo      /usr/lib/terminfo
 
 # Synthetic passwd/group (generated in step 6)
 BWRAP_ARGS+=(
@@ -323,63 +332,64 @@ if [[ "${STARSHIP_AVAILABLE}" == true ]]; then
 fi
 
 # --- Starship config from project (read-only, if available) ---
-if [[ "${STARSHIP_AVAILABLE}" == true ]]; then
-    bind_ro_if_exists "${PROJECT_STARSHIP_CONF}" /home/user/.config/starship.toml
-fi
+# if [[ "${STARSHIP_AVAILABLE}" == true ]]; then
+#     bind_ro_if_exists "${PROJECT_STARSHIP_CONF}" /home/user/.config/starship.toml
+# fi
 
-# --- Optional: zsh_aliases from host home ---
-bind_ro_if_exists "${HOME}/.zsh_aliases" /home/user/.zsh_aliases
+# LATE BINDS: Mounts that must be applied AFTER the sandbox home bind
+LATE_BIND_ARGS=()
+if [[ -f "${HOME}/.zsh_aliases" ]]; then
+    LATE_BIND_ARGS+=(--ro-bind "${HOME}/.zsh_aliases" /home/user/.zsh_aliases)
+fi
+if [[ "${STARSHIP_AVAILABLE}" == true && -f "${PROJECT_STARSHIP_CONF}" ]]; then
+    LATE_BIND_ARGS+=(--ro-bind "${PROJECT_STARSHIP_CONF}" /home/user/.config/starship.toml)
+fi
 
 # --- Project workspace (read-write) ---
 BWRAP_ARGS+=(--bind "${PROJECT_ROOT}" "${SANDBOX_WORKSPACE}")
 
 # ==============================================================================
-# 11. ENVIRONMENT VARIABLES INSIDE THE SANDBOX
-# ==============================================================================
-
-BWRAP_ARGS+=(
-    --setenv HOME          /home/user
-    --setenv USER          user
-    --setenv LOGNAME       user
-    --setenv SHELL         /bin/zsh
-    --setenv TERM          "${TERM:-xterm-256color}"
-    --setenv COLORTERM     "${COLORTERM:-truecolor}"
-    --setenv LANG          en_US.UTF-8
-    --setenv LC_ALL        en_US.UTF-8
-    --setenv DENO_DIR      /home/user/.cache/deno
-    --setenv PATH          /home/user/.deno/bin:/usr/local/bin:/usr/bin:/bin
-    --setenv PROJECT_NAME  "${PROJECT_NAME}"
-    --clearenv
-)
-
-# Note: --clearenv must come BEFORE --setenv in the final bwrap call.
-# We restructure this in the actual exec below.
-
-# ==============================================================================
-# 12. LAUNCH
+# 11. LAUNCH
 # ==============================================================================
 
 echo ""
 echo "  ┌─────────────────────────────────────────┐"
-echo "  │  ${PROJECT_NAME} Development Sandbox          │"
-echo "  │  Workspace: ${SANDBOX_WORKSPACE}               │"
-echo "  │  Type 'exit' to leave the sandbox        │"
+echo "  │  ${PROJECT_NAME} Development Sandbox           │"
+echo "  │  Workspace: ${SANDBOX_WORKSPACE}                  │"
+echo "  │  Type 'exit' to leave the sandbox       │"
 echo "  └─────────────────────────────────────────┘"
 echo ""
 
-exec bwrap \
-    --clearenv \
+exec env -i bwrap \
+    --proc /proc \
+    --dev /dev \
+    --tmpfs /tmp \
+    --tmpfs /run \
+    --ro-bind /usr /usr \
+    --ro-bind /bin /bin \
+    --ro-bind /sbin /sbin \
+    --ro-bind /lib /lib \
+    --ro-bind /usr/lib64 /usr/lib64 \
+    --symlink usr/lib64 /lib64 \
+    --share-net \
+    --tmpfs /etc \
+    "${BWRAP_ARGS[@]}" \
+    --ro-bind "${SANDBOX_ETC}/passwd"  /etc/passwd \
+    --ro-bind "${SANDBOX_ETC}/group"   /etc/group \
+    --bind    "${SANDBOX_HOME}"        /home/user \
+    --ro-bind "${DENO_BIN}"            /home/user/.deno/bin/deno \
+    "${LATE_BIND_ARGS[@]}" \
+    --bind    "${PROJECT_ROOT}"        "${SANDBOX_WORKSPACE}" \
+    --chdir   "${SANDBOX_WORKSPACE}" \
     --setenv HOME         /home/user \
     --setenv USER         user \
     --setenv LOGNAME      user \
     --setenv SHELL        /bin/zsh \
-    --setenv TERM         "${TERM:-xterm-256color}" \
+    --setenv TERM         "${TERM}" \
     --setenv COLORTERM    "${COLORTERM:-truecolor}" \
     --setenv LANG         en_US.UTF-8 \
     --setenv LC_ALL       en_US.UTF-8 \
     --setenv DENO_DIR     /home/user/.cache/deno \
     --setenv PATH         /home/user/.deno/bin:/usr/local/bin:/usr/bin:/bin \
     --setenv PROJECT_NAME "${PROJECT_NAME}" \
-    "${BWRAP_ARGS[@]}" \
-    --chdir "${SANDBOX_WORKSPACE}" \
     /bin/zsh --login

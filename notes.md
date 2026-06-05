@@ -50,14 +50,14 @@
   Do note I haven't included the SSH folder in the sandbox. My plan is to perform ssh operations outside the sandbox. This way maliciuos scripts cannnot access my .ssh keys. The following function has been added to  ~/.zshrc to prevent running js/ts utility commands outside the sandbox.
 
 
-  ```zsh
-  # Complete host-side guardrails for JS/TS ecosystems 
-  function node deno bun npx bunx npm pnpm pnpx yarn yarnpkg corepack {
-      print -P "\n%F{red}✕ Error: Execution of '$0' is blocked on the host.%f"
-      print -P "%F{yellow}➔ Please run this command inside your project sandbox.%f\n"
-      return 1
-  }
-  ```
+```zsh
+# Complete host-side guardrails for JS/TS ecosystems 
+function node deno bun npx bunx npm pnpm pnpx yarn yarnpkg corepack {
+    print -P "\n%F{red}✕ Error: Execution of '$0' is blocked on the host.%f"
+    print -P "%F{yellow}➔ Please run this command inside your project sandbox.%f\n"
+    return 1
+}
+```
 
 I've provided `.bashrc` configuration just incase a rogue script accesses the bash shell:
 
