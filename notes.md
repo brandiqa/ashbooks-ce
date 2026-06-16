@@ -101,3 +101,76 @@ Here are several more requirements/recommednations
   - Project Folder: Bind your current directory (/home/mike/projects/ashbooks) to a working directory inside the sandbox (e.g., /workspace).
   - The Shared Sandbox Home: Bind ~/.bwrap/home/ to /home/user.
   - The Deno Binary: Read-only bind /home/mike/.deno/bin/deno to /home/user/.deno/bin/deno.
+
+## Log - 5th June 2026
+
+Executed the deno sveltkit install command:
+
+```sh
+deno run -A npm:sv create .
+
+HINT: Run "sv --help" to get the full list of commands, add-ons, and examples to one-shot and skip interactive prompts.
+┌  Welcome to the Svelte CLI! (v0.15.4)
+│
+◇  Directory not empty. Continue?
+│  Yes
+│
+◇  Which template would you like?
+│  SvelteKit minimal
+│
+◇  Add type checking with TypeScript?
+│  Yes, using TypeScript syntax
+│
+◇  What would you like to add to your project? (use arrow keys / space bar)
+│  prettier, eslint, vitest, playwright, tailwindcss, sveltekit-adapter, drizzle, better-auth
+│
+◇  vitest: What do you want to use vitest for?
+│  unit testing, component testing
+│
+◇  tailwindcss: Which plugins would you like to add?
+│  typography, forms
+│
+◇  drizzle: Which database would you like to use?
+│  SQLite
+│
+◇  drizzle: Which SQLite client would you like to use?
+│  libSQL
+│
+◇  sveltekit-adapter: Which SvelteKit adapter would you like to use?
+│  auto
+│
+│
+◆  Successfully installed dependencies with deno
+│
+◇  Successfully formatted modified files
+│
+◇  What's next? ────────────────────────────────────────────────────────────────╮
+│                                                                               │
+│  📁 Project steps                                                             │
+│                                                                               │
+│    1: deno task dev --open                                                    │
+│                                                                               │
+│  To close the dev server, hit Ctrl-C                                          │
+│                                                                               │
+│  🧩 Add-on steps                                                              │
+│                                                                               │
+│    playwright:                                                                │
+│      - Run npx playwright install to download browsers                        │
+│      - Visit /demo/playwright to see the demo page                            │
+│      - Run npm run test:e2e to execute the example tests                      │
+│    drizzle:                                                                   │
+│      - Check DATABASE_URL in .env and adjust it to your needs                 │
+│      - Run deno task db:push to update your database schema                   │
+│    better-auth:                                                               │
+│      - Run deno task auth:schema to generate the auth schema                  │
+│      - Run deno task db:push to update your database                          │
+│      - Check ORIGIN & BETTER_AUTH_SECRET in .env and adjust it to your needs  │
+│      - Visit /demo/better-auth route to view the demo                         │
+│                                                                               │
+│  Stuck? Visit us at https://svelte.dev/chat                                   │
+│                                                                               │
+├───────────────────────────────────────────────────────────────────────────────╯
+│
+└  You're all set!
+
+```

@@ -31,7 +31,7 @@ style = "bold blue"
 
 # 3. Deno Environment Module (Essential for Deno 2.8.0)
 [deno]
-format = "via [🦕 v$version]($style) "
+format = "via [🦕 $version]($style) "
 style = "bold green"
 disabled = false               # Automatically shows up when Deno files are present
 
