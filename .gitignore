@@ -27,3 +27,15 @@ vite.config.ts.timestamp-*
 test-results
 # SQLite
 *.db
+
+
+# Database files
+data/
+data/*.db
+data/*.db-shm
+data/*.db-wal
+
+# Environment files (keep .env.example only)
+.env
+.env.test
+.env.production
