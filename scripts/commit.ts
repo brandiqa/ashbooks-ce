@@ -113,6 +113,38 @@ async function prompt(question: string, defaultValue = ''): Promise<string> {
 	return input || defaultValue;
 }
 
+async function promptMultiline(question: string, maxLineLength = 100): Promise<string> {
+	println(`${c.white}${question}${c.reset}`);
+	println(
+		`${c.dim}Enter one line at a time. Leave a line empty and press Enter to finish.${c.reset}`
+	);
+
+	const lines: string[] = [];
+	while (true) {
+		print(`${c.dim}>${c.reset} `);
+		const buf = new Uint8Array(1024);
+		const n = await Deno.stdin.read(buf);
+		const line = new TextDecoder().decode(buf.subarray(0, n ?? 0)).trim();
+
+		// Empty line signals end of input
+		if (!line) {
+			if (lines.length === 0) return ''; // skipped entirely
+			break;
+		}
+
+		// Validate line length
+		if (line.length > maxLineLength) {
+			error(`Line too long — ${line.length} chars, max ${maxLineLength}. Please re-enter.`);
+			continue;
+		}
+
+		lines.push(line);
+		println(`${c.dim}  ${lines.length} line(s) entered. Empty line to finish.${c.reset}`);
+	}
+
+	return lines.join('\n');
+}
+
 async function confirm(question: string, defaultYes = false): Promise<boolean> {
 	const hint = defaultYes ? 'Y/n' : 'y/N';
 	print(`${c.white}${question}${c.reset} ${c.dim}[${hint}]${c.reset} `);
@@ -346,7 +378,8 @@ async function main() {
 	const isBreaking = await confirm('Is this a breaking change?', false);
 	let breakingDescription = '';
 	if (isBreaking) {
-		breakingDescription = await prompt('Describe what breaks and how to migrate:');
+		// breakingDescription = await prompt('Describe what breaks and how to migrate:');
+		breakingDescription = await promptMultiline('Describe what breaks and how to migrate:');
 	}
 
 	// --- 8. Subject ---
@@ -372,12 +405,26 @@ async function main() {
 	// --- 9. Body ---
 	label('Step 5 of 6 — Body (optional)');
 	info('Explain the motivation for this change. What problem does it solve?');
-	const body = await prompt('Body (press Enter to skip):');
+	info('Max 100 chars per line.');
+	const body = await promptMultiline('Body (optional):');
 
 	// --- 10. Issue references ---
 	label('Step 6 of 6 — Issue references (optional)');
-	info('Reference GitHub issues to close. Comma-separated e.g. 12, 34 or #12, #34');
-	const issues = await prompt('Issues (press Enter to skip):');
+	info('Reference GitHub issue numbers only. Comma-separated e.g: 12, 34 or #12, #34');
+	info('Press Enter to skip if there are no related issues.');
+
+	let issues = '';
+	while (true) {
+		issues = await prompt('Issues:');
+		if (!issues) break;
+		const parts = issues
+			.split(',')
+			.map((i) => i.trim())
+			.filter(Boolean);
+		const allNumeric = parts.every((i) => /^#?\d+$/.test(i));
+		if (allNumeric) break;
+		error('Only issue numbers are valid here e.g. 12, 34 or #12, #34');
+	}
 
 	// --- 11. Preview ---
 	divider();
