@@ -1,0 +1,22 @@
+{
+	"tasks": {
+		"dev": "deno run -A npm:vite dev",
+		"build": "deno run -A npm:vite build",
+		"preview": "deno run -A npm:vite preview",
+		// "commit": "deno run -A npm:czg",
+		"format": "deno fmt",
+		"lint": "deno lint"
+	},
+	"lint": {
+		"include": ["src/"],
+		"exclude": ["node_modules", ".svelte-kit", ".vite", "dist", "build"]
+	},
+	"fmt": {
+		"include": ["src/"],
+		"exclude": ["node_modules", ".svelte-kit", ".vite", "dist", "build"]
+	},
+	"allowScripts": {
+		"allow": ["npm:simple-git-hooks@2.13.1"],
+		"deny": ["npm:esbuild@0.18.20", "npm:esbuild@0.25.12", "npm:esbuild@0.28.0"]
+	}
+}
