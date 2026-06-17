@@ -22,12 +22,7 @@
 		"db:studio": "drizzle-kit studio"
 	},
 	"simple-git-hooks": {
-		"commit-msg": "deno run -A npm:@commitlint/cli --edit $1"
-	},
-	"config": {
-		"commitizen": {
-			"path": "node_modules/czg"
-		}
+		"commit-msg": "deno run --allow-run --allow-read --allow-env --allow-sys npm:@commitlint/cli --edit $1"
 	},
 	"devDependencies": {
 		"@commitlint/cli": "^21.0.2",
@@ -43,7 +38,6 @@
 		"@tailwindcss/vite": "^4.2.2",
 		"@types/node": "^24",
 		"@vitest/browser-playwright": "^4.1.3",
-		"czg": "^1.13.1",
 		"drizzle-kit": "^0.31.10",
 		"drizzle-orm": "^0.45.2",
 		"eslint": "^10.4.0",
